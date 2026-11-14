@@ -1,6 +1,6 @@
 """Retrieval test: ask a model 22 blackout / first-aid questions with the library and grade the answers.
 
-Usage: .venv/bin/python evals/retrieval_eval.py [--rest SECONDS] [--memory] MODEL [MODEL ...]
+Usage: .venv/bin/python evals/retrieval_eval.py [--rest SECONDS] [--memory] [--questions N] MODEL [MODEL ...]
 An interrupted run picks up where it stopped. --rest pauses between questions so the fans stay quieter.
 --memory runs with the app's memory on (empty notes, saving allowed) and counts notes saved; answers go to
 evals/results/with-memory/ instead.
@@ -18,7 +18,7 @@ import urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from core import HOST, capabilities, chat_events, system_prompt  # noqa: E402
+from core import HOST, capabilities, chat_events, context_tokens, system_prompt  # noqa: E402
 from library.search import Library  # noqa: E402
 from memory import Memory, prompt_section  # noqa: E402
 
@@ -90,19 +90,30 @@ def grade(item, answer, events):
     titles = [r["title"] for e in events if e["type"] == "search" for r in e["results"]]
     read = [e["title"] for e in events if e["type"] in ("read", "show")]
     sources_line = re.search(r"sources?:\s*(.+)", text)
+    cited = bool(sources_line and "none" not in sources_line.group(1))
+    review_flags = []
+    if cited and not read:
+        review_flags.append("named sources without opening an article; verify against search results")
+    # A keyword-only grade can be 100% even when the response contradicts the
+    # correct advice. This narrow check is a review flag, not a final verdict.
+    if "fridge and freezer" in item["q"].lower() and re.search(
+        r"(?is)\b(?:throw away if|discard if|throw out if)\b.{0,350}\bice crystals?\b", answer
+    ):
+        review_flags.append("appears to advise discarding food that still has ice crystals")
     return {
         "facts": sum(facts) / len(facts),
         "missed": [p for p, ok in zip(item["must"], facts) if not ok],
         "searched": any(e["type"] == "search" for e in events),
         "read": bool(read),
         "relevant": any(re.search(item["about"], t, re.I) for t in titles + read),
-        "cited": bool(sources_line and "none" not in sources_line.group(1)),
+        "cited": cited,
+        "review_flags": review_flags,
     }
 
 
 def warm_up(model):
     body = {"model": model, "messages": [{"role": "user", "content": "Say OK."}], "stream": False,
-            "keep_alive": "15m", "options": {"num_ctx": 32768}}
+            "keep_alive": "15m", "options": {"num_ctx": context_tokens()}}
     req = urllib.request.Request(HOST + "/api/chat", data=json.dumps(body).encode(),
                                  headers={"Content-Type": "application/json"})
     start = time.time()
@@ -110,9 +121,10 @@ def warm_up(model):
     return time.time() - start
 
 
-def run(model):
+def run(model, max_questions=None):
     library, caps = Library(), capabilities(model)
     load = warm_up(model)
+    items = QUESTIONS[:max_questions] if max_questions is not None else QUESTIONS
     out_dir = os.path.join(ROOT, "evals", "results", *(["with-memory"] if MEMORY else []))
     os.makedirs(out_dir, exist_ok=True)
     path = os.path.join(out_dir, model.replace(":", "_").replace("/", "_") + ".jsonl")
@@ -124,7 +136,7 @@ def run(model):
             saved = {}
     rows = []
     with open(path, "w") as f:
-        for item in QUESTIONS:
+        for item in items:
             if item["q"] in saved:
                 row = saved[item["q"]]
                 row.update(grade(item, row["answer"], row["events"]))
@@ -204,6 +216,16 @@ MEMORY = False  # --memory
 
 if __name__ == "__main__":
     args = sys.argv[1:]
+    max_questions = None
+    if "--questions" in args:
+        i = args.index("--questions")
+        try:
+            max_questions = int(args[i + 1])
+        except (IndexError, ValueError):
+            raise SystemExit("--questions requires an integer from 1 to 22")
+        if not 1 <= max_questions <= len(QUESTIONS):
+            raise SystemExit(f"--questions must be from 1 to {len(QUESTIONS)}")
+        del args[i:i + 2]
     if "--rest" in args:
         i = args.index("--rest")
         REST = float(args[i + 1])
@@ -215,4 +237,4 @@ if __name__ == "__main__":
         regrade()
     for m in (a for a in args if a != "--regrade"):
         print(f"== {m}", flush=True)
-        run(m)
+        run(m, max_questions=max_questions)

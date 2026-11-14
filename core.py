@@ -15,6 +15,22 @@ from memory import _stems, asked_memory, forgets
 
 HOST = "http://" + os.environ.get("OLLAMA_HOST", "127.0.0.1:11434")
 MAX_TOOL_ROUNDS = 6
+
+
+def context_tokens():
+    """Ollama context size; the default is unchanged unless explicitly overridden.
+
+    Benchmark runs can set SURVIVAL_LLM_NUM_CTX=8192 without changing the
+    installed application's 32768-token default.
+    """
+    raw = os.environ.get("SURVIVAL_LLM_NUM_CTX", "32768")
+    try:
+        size = int(raw)
+    except ValueError as exc:
+        raise ValueError("SURVIVAL_LLM_NUM_CTX must be an integer") from exc
+    if not 1024 <= size <= 262144:
+        raise ValueError("SURVIVAL_LLM_NUM_CTX must be between 1024 and 262144")
+    return size
 # Longest reply the model may write in one go, set by the person's "Length limit" (tokens; -1 = no limit). A model
 # stuck repeating itself would otherwise run, and drain the battery, until someone noticed (Qwen 3.6 once went an
 # hour on one question). With no limit, only the Stop button ends a stuck answer.
@@ -324,7 +340,7 @@ def chat_events(model, library, messages, reasoning="off", caps=None, length="no
     if test.startswith("think-limit="):
         think_cap = int(test.split("=", 1)[1])
     # The length limit is for the answer: reasoning comes on top of it, since Ollama counts both.
-    options = {"num_ctx": 32768, "num_predict": -1 if limit < 0 or think_cap < 0 else limit + think_cap,
+    options = {"num_ctx": context_tokens(), "num_predict": -1 if limit < 0 or think_cap < 0 else limit + think_cap,
                **SAMPLING.get(family(model), {"temperature": 0.7})}
     sources, seen, tokens, seconds, cut_off, looked, unopened, named = {}, {}, 0, 0.0, False, False, [], None
     dropped = False
