@@ -1,0 +1,16 @@
+{
+  "scope": "Local Windows workstation only",
+  "hardware": {"cpu": "Intel Xeon E5-2699 v3 @ 2.30 GHz", "cores": 18, "threads": 36, "gpu": "NVIDIA GeForce RTX 5060 Ti 16 GB", "ram_gib_installed": 32, "ram_gib_visible": 31.91, "ram_configured_mhz": 2133},
+  "environment_at_audit": {"os": "Windows 10 Pro 10.0.19045", "nvidia_driver": "621.24", "ollama": "0.40.21"},
+  "protocol": {"context_tokens": 8192, "questions": 22, "language": "English", "memory": false, "library": "full", "library_version_at_audit": "2026-10-28", "metric": "Automatic regex fact coverage, not verified accuracy"},
+  "local_models": {
+    "hf.co/mradermacher/Qwen3.5-27B-heretic-GGUF:Q3_K_S": {"engine": "Ollama", "quantization": "Q3_K_S"},
+    "hf.co/mradermacher/DeepSeek-V4-Pro-Qwen3.5-9B-UNCENSORED-heretic-i1-GGUF:Q6_K": {"engine": "Ollama", "quantization": "Q6_K"},
+    "bonsai2-27b-pq2-prism": {"engine": "Prism llama.cpp", "quantization": "PQ2"},
+    "bonsai2.5-27b-q2_0-prism": {"engine": "Prism llama.cpp", "quantization": "Q2_0"},
+    "gemma4-heretic-iq4xs-text": {"engine": "Ollama", "quantization": "IQ4_XS"},
+    "hf.co/bartowski/zai-org_GLM-4.7-Flash-GGUF:IQ3_M": {"engine": "Ollama", "quantization": "IQ3_M"},
+    "qwen4-35b-a3b-gsq-rco-iq3_xxs-strata-8k": {"engine": "Strata CUDA 0.1.77", "quantization": "GSQ-RCO IQ3_XXS", "kv_cache": "int8", "parallel": 1, "mtp": false, "vision": false, "drafting": false, "launch_effort": "high", "adapter_reasoning_effort": "medium", "adapter_output_cap": 4096}
+  },
+  "limitations": "Historical local runs predate this manifest. Per-run software versions, GPU offload and exact library hashes were not captured uniformly; do not infer them from the audit-time environment. Exclude incomplete runs and external hardware from ranking."
+}

@@ -1,4 +1,41 @@
-# Benchmark local (Windows + Ollama)
+# Benchmark local (Windows + RTX 5060 Ti)
+
+## Scope and reproducibility
+
+Only complete 22-question runs on this workstation belong in the local ranking.
+The upstream Mac results and original judgments are archived under
+`evals/archive/upstream-mac/`; partial runs are excluded under `evals/partial/`.
+Run `python evals/local_ranking.py` to regenerate the local table. The allowlist
+and hardware/configuration metadata are in `evals/local_provenance.json`.
+
+Hardware verified on 2026-12-08: Xeon E5-2699 v3 (18 cores, 36 threads), RTX
+5060 Ti 16 GB, 32 GB RAM (2133 MT/s), Windows 10 Pro build 19045. Driver
+621.24 and Ollama 0.40.21 were observed on the audit date, not necessarily
+at the time of every older run. The full library currently identifies itself
+as version 2026-10-28. Earlier runs lack uniform per-run environment logs.
+Do not report cross-engine speed comparisons as controlled engine tests.
+
+For the Qwen4 run, the Strata CUDA engine was 0.1.77, GSQ-RCO IQ3_XXS,
+8192-token context, int8 KV, one GPU, parallelism 1, MTP/vision/drafting off.
+Launch effort was high; the adapter requested medium reasoning effort and
+capped output at 4096 tokens per call. The server context was verified via
+`/v1/models`. The benchmark bypassed Open WebUI and used the offline library.
+
+To reproduce the Qwen4 run with an already installed Strata server at port
+8080, verify the server advertises 8192 tokens and execute:
+
+```powershell
+$env:SURVIVAL_LLM_LIBRARY = 'D:\ia\survival-llm\library'
+$env:SURVIVAL_LLM_NUM_CTX = '8192'
+$env:SURVIVAL_LLAMA_URL = 'http://127.0.0.1:8080'
+$env:SURVIVAL_LLAMA_LABEL = 'qwen4-35b-a3b-gsq-rco-iq3_xxs-strata-8k'
+$env:SURVIVAL_LLAMA_REASONING_EFFORT = 'medium'
+$env:SURVIVAL_LLAMA_MAX_OUTPUT = '4096'
+.\.venv\Scripts\python.exe evals\llamacpp_bench.py
+```
+
+Save an existing complete result before repeating a run. New local models
+must be registered in the provenance manifest before appearing in the ranking.
 
 This setup uses the upstream Survival LLM evaluation questions and source
 library. It does **not** download any Ollama models. Run from the repository
@@ -41,10 +78,15 @@ reports retrieval and keyword coverage, **not** confirmed technical accuracy.
 ## Independent assessment
 
 ```powershell
+$env:SURVIVAL_LLM_JUDGING_DIR = 'D:\ia\survival-llm\benchmarks\judging-8k'
+$env:SURVIVAL_LLM_JUDGING_MODEL_PREFIX = 'hf.co_mradermacher_'
 .\.venv\Scripts\python.exe evals\make_judging_batches.py
 ```
 
-This prepares blinded batches with the original official-guidance summaries.
+This prepares blinded batches with **only the two local models**, separately
+from historical judging files, alongside the original official-guidance
+summaries. Each answer is truncated to 3,000 characters by the original
+batching script. Inspect full JSONL outputs before making a safety verdict.
 An independent judge must actually review the generated batches and write
 verdicts before `score_judging.py` can report scores for new models. Existing
 verdict files are from earlier models and must not be passed off as results of

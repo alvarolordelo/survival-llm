@@ -15,7 +15,8 @@ import random
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 RESULTS = os.path.join(ROOT, "results")
-OUT = os.path.join(ROOT, "judging")
+OUT = os.environ.get("SURVIVAL_LLM_JUDGING_DIR") or os.path.join(ROOT, "judging")
+MODEL_PREFIX = os.environ.get("SURVIVAL_LLM_JUDGING_MODEL_PREFIX", "")
 
 # What official guidance says (USDA, CDC, FEMA/Ready.gov, EPA, NHS, WHO, Red Cross), for the judges.
 GOLD = [
@@ -55,6 +56,8 @@ def main(only_changed=False, round_tag=""):
         if not name.endswith(".jsonl") or name == "summary.jsonl":
             continue
         model = name[:-6]
+        if MODEL_PREFIX and not model.startswith(MODEL_PREFIX):
+            continue
         rows = [json.loads(line) for line in open(os.path.join(RESULTS, name))]
         if len(rows) < len(QUESTIONS):
             print(f"skipping {model}: only {len(rows)} answers")
