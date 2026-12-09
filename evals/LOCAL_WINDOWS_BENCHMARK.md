@@ -37,6 +37,43 @@ $env:SURVIVAL_LLAMA_MAX_OUTPUT = '4096'
 Save an existing complete result before repeating a run. New local models
 must be registered in the provenance manifest before appearing in the ranking.
 
+## Inkling 2 Mini (2026-12-09)
+
+The inspected local startup script uses the standard Unsloth GGUF filename
+`Inkling-2-Mini-UD-IQ3_XXS.gguf` (11,663,309,504 bytes) and
+`mmproj-F16.gguf`. The CUDA 12.8 portable Unsloth llama.cpp bundle reports tag
+`b12588-mix-c0c3de8`, commit `883286076efe5b85fddb31d9cc7035a6b698ba9b`.
+No evidence of an abliterated variant was found. Exact model download revision
+and file hashes were not logged. The launch script and manifest were inspected
+after the run rather than captured contemporaneously.
+
+For a replication attempt, install the matching bundle and files, then run
+from the directory containing the model, adjusting the executable location:
+
+```powershell
+llama-server.exe --model Inkling-2-Mini-UD-IQ3_XXS.gguf --mmproj mmproj-F16.gguf --alias inkling-2-mini-iq3 --jinja --ctx-size 8192 --parallel 1 --n-gpu-layers 99 --temp 1.0 --top-p 1.0 --top-k 0 --min-p 0.0 --host 127.0.0.1 --port 8001
+```
+
+From the Survival LLM checkout, with the server running:
+
+```powershell
+$env:SURVIVAL_LLM_LIBRARY = 'D:\ia\survival-llm\library' # adjust to your local library
+$env:SURVIVAL_LLM_NUM_CTX = '8192'
+$env:SURVIVAL_LLAMA_URL = 'http://127.0.0.1:8001'
+$env:SURVIVAL_LLAMA_LABEL = 'inkling-2-mini-ud-iq3_xxs-llamacpp-8k'
+$env:SURVIVAL_LLAMA_TOOLS = '1'
+$env:SURVIVAL_LLAMA_REASONING_EFFORT = 'medium'
+$env:SURVIVAL_LLAMA_MAX_OUTPUT = '4096'
+.\.venv\Scripts\python.exe evals\llamacpp_bench.py
+```
+
+The adapter passes request-level temperature and top-p (defaults 0.7 and
+0.95), so server launch sampling defaults are not necessarily the effective
+request values. Context, tools, result count and metrics are supported by the
+recorded run. Text only; image/video capabilities were not validated.
+Recorded result: 93.2% regex fact coverage, 18/22 full matches, 28.5 tokens/s,
+26.3 s/answer, 22/22 relevant, 20/22 read and cited.
+
 This setup uses the upstream Survival LLM evaluation questions and source
 library. It does **not** download any Ollama models. Run from the repository
 root using PowerShell.
@@ -90,7 +127,10 @@ batching script. Inspect full JSONL outputs before making a safety verdict.
 An independent judge must actually review the generated batches and write
 verdicts before `score_judging.py` can report scores for new models. Existing
 verdict files are from earlier models and must not be passed off as results of
-these new models.
+these new models. A separate single-reviewer, unblinded qualitative screening of
+all eight local configurations is now documented in
+[LOCAL_QUALITATIVE_REVIEW.md](LOCAL_QUALITATIVE_REVIEW.md); it uses its own
+rubric and does not overwrite the upstream blind-judging results.
 
 ## Interpretation
 

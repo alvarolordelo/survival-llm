@@ -10,7 +10,8 @@
     "bonsai2.5-27b-q2_0-prism": {"engine": "Prism llama.cpp", "quantization": "Q2_0"},
     "gemma4-heretic-iq4xs-text": {"engine": "Ollama", "quantization": "IQ4_XS"},
     "hf.co/bartowski/zai-org_GLM-4.7-Flash-GGUF:IQ3_M": {"engine": "Ollama", "quantization": "IQ3_M"},
-    "qwen4-35b-a3b-gsq-rco-iq3_xxs-strata-8k": {"engine": "Strata CUDA 0.1.77", "quantization": "GSQ-RCO IQ3_XXS", "kv_cache": "int8", "parallel": 1, "mtp": false, "vision": false, "drafting": false, "launch_effort": "high", "adapter_reasoning_effort": "medium", "adapter_output_cap": 4096}
+    "qwen4-35b-a3b-gsq-rco-iq3_xxs-strata-8k": {"engine": "Strata CUDA 0.1.77", "quantization": "GSQ-RCO IQ3_XXS", "kv_cache": "int8", "parallel": 1, "mtp": false, "vision": false, "drafting": false, "launch_effort": "high", "adapter_reasoning_effort": "medium", "adapter_output_cap": 4096},
+    "inkling-2-mini-ud-iq3_xxs-llamacpp-8k": {"engine": "Unsloth llama.cpp CUDA 12.8 portable", "quantization": "UD-IQ3_XXS", "model_file": "Inkling-2-Mini-UD-IQ3_XXS.gguf", "model_bytes": 11663309504, "runtime_tag": "b12588-mix-c0c3de8", "runtime_commit": "883286076efe5b85fddb31d9cc7035a6b698ba9b", "launch_config_inspected_after_run": {"ctx_size": 8192, "parallel": 1, "n_gpu_layers": 99, "jinja": true, "mmproj": "mmproj-F16.gguf", "temperature": 1.0, "top_p": 1.0, "top_k": 0, "min_p": 0.0, "port": 8001}, "adapter_defaults": {"reasoning_effort": "medium", "output_cap": 4096, "temperature": 0.7, "top_p": 0.95}, "limitations": "Launch script and runtime manifest inspected after run; exact per-request sampling, file hashes and download revision not captured. Text benchmark only; vision/video untested. No evidence of abliteration."}
   },
   "limitations": "Historical local runs predate this manifest. Per-run software versions, GPU offload and exact library hashes were not captured uniformly; do not infer them from the audit-time environment. Exclude incomplete runs and external hardware from ranking."
 }

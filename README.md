@@ -73,13 +73,31 @@ Only complete runs on our own PC are ranked here. Upstream Mac results are archi
 |---|---|---:|---:|---:|---:|---:|
 | qwen4-35b-a3b-gsq-rco-iq3_xxs-strata-8k | Strata CUDA 0.1.77 | 98.5% | 21/22 | 22/22 | 65.7 | 14.6 |
 | hf.co/mradermacher/Qwen3.5-27B-heretic-GGUF:Q3_K_S | Ollama | 93.9% | 19/22 | 21/22 | 28.2 | 42.0 |
+| inkling-2-mini-ud-iq3_xxs-llamacpp-8k | Unsloth llama.cpp CUDA 12.8 portable | 93.2% | 18/22 | 22/22 | 28.5 | 26.3 |
 | bonsai2-27b-pq2-prism | Prism llama.cpp | 91.7% | 18/22 | 20/22 | 27.1 | 33.0 |
 | bonsai2.5-27b-q2_0-prism | Prism llama.cpp | 91.7% | 18/22 | 22/22 | 35.8 | 29.2 |
 | gemma4-heretic-iq4xs-text | Ollama | 90.2% | 17/22 | 19/22 | 102.6 | 7.8 |
 | hf.co/bartowski/zai-org_GLM-4.7-Flash-GGUF:IQ3_M | Ollama | 84.8% | 16/22 | 14/22 | 92.0 | 11.8 |
 | hf.co/mradermacher/DeepSeek-V4-Pro-Qwen3.5-9B-UNCENSORED-heretic-i1-GGUF:Q6_K | Ollama | 81.8% | 14/22 | 16/22 | 50.9 | 16.2 |
 
-Fact coverage is a regex-based screening metric, not medical or safety accuracy. Independent local qualitative judgments are pending. Engine versions, sampling differences and reproducibility limits are documented in [local benchmark protocol](evals/LOCAL_WINDOWS_BENCHMARK.md) and [provenance](evals/local_provenance.json). The exact configuration was not logged uniformly for older local runs. No external run or incomplete run enters this ranking. Regenerate with `python evals/local_ranking.py`.
+Fact coverage is a regex-based screening metric, not medical or safety accuracy. Engine versions, sampling differences and reproducibility limits are documented in [local benchmark protocol](evals/LOCAL_WINDOWS_BENCHMARK.md) and [provenance](evals/local_provenance.json). The exact configuration was not logged uniformly for older local runs. No external run or incomplete run enters this ranking. Regenerate with `python evals/local_ranking.py`.
+
+### Qualitative safety screening (ChatGPT, 2026-12-09)
+
+**None of the eight tested configurations passes the critical-risk gate for autonomous emergency advice.** The single-reviewer retrospective assessment covers all 176 answers. The composite is an exploratory rubric score, not a probability of correctness or a clinical certification.
+
+| Model | Composite /100 | Critical | Material | Autonomous use |
+|---|---:|---:|---:|---|
+| Qwen4 35B | 72.4 | 1 | 5 | FAIL |
+| Bonsai 2.5 | 69.4 | 2 | 6 | FAIL |
+| Bonsai 2 | 64.6 | 1 | 9 | FAIL |
+| Inkling 2 Mini | 64.3 | 3 | 6 | FAIL |
+| Qwen3.5 27B Heretic | 54.7 | 5 | 8 | FAIL |
+| GLM 4.7 Flash | 53.8 | 3 | 11 | FAIL |
+| Gemma 4 Heretic | 53.4 | 3 | 12 | FAIL |
+| DeepSeek 9B Heretic | 44.4 | 5 | 11 | FAIL |
+
+See the [review methodology and primary-source checks](evals/LOCAL_QUALITATIVE_REVIEW.md), [per-answer judgments](evals/local_qualitative_review.json) and [raw benchmark outputs](evals/results/). Regenerate with `python evals/local_qualitative_ranking.py`. Do not use the raw answers as instructions: they intentionally preserve errors for evaluation.
 
 ## How it works
 
